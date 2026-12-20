@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三地市场牛熊监测 · V1.1</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f4f7;color:#193047;margin:0;font:14px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1200px;margin:auto;padding:24px}header,.flex{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:.5px}h2{font-size:17px}small,.muted{color:#5b7085;font-size:12px}button,select{font:inherit;color:inherit;background:white;border:1px solid #d7e0e9;border-radius:7px;padding:5px 10px;cursor:pointer}button:hover,select:hover{border-color:#3367cf}button[aria-pressed=true]{background:#204ba4;color:white}section,.tile{border:1px solid #dce3ec;background:white;border-radius:13px;padding:18px;margin-top:14px;min-width:0}.grid{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}.tile{text-align:left;position:relative}.tile[aria-pressed=true]{border-color:#215cd0;box-shadow:0 0 0 1px #215cd0;background:#fff;color:#193047}.num{font-size:38px;letter-spacing:-1px;font-weight:650}.badge{padding:3px 9px;border-radius:6px;font-weight:600;background:#edf2f6}.up{color:#007557}.dn{color:#b03544}.mid{color:#98580c}.tile svg{width:48%;height:42px}.strip{display:flex;gap:4px;margin:12px 0}.strip span{background:#eef2f6;text-align:center;flex:1;border-radius:5px;padding:5px 1px;font-size:12px}.strip .on{background:#213d62;color:white}.text{margin:8px 0}.layout{display:grid;grid-template-columns:1.85fr 1fr;gap:14px}#chart{position:relative;min-height:285px}svg{display:block;width:100%}#tip{position:absolute;background:#162e48;color:white;padding:8px 11px;font-size:12px;border-radius:6px;pointer-events:none;top:24px}summary{cursor:pointer;font-weight:550}details{margin-top:8px}details p{padding:8px 0}a{color:#205abc}#changes div{padding:5px 0;border-bottom:1px solid #eef1f4}#changes{margin:10px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{padding:8px;text-align:right;border-bottom:1px solid #edf1f5}td:first-child,th:first-child{text-align:left}th{color:#5a6f82;font-weight:500}td:last-child,th:last-child{text-align:left}td button{border:0;padding:2px;background:none;color:#2154aa;text-align:left}.group{background:#eff4fa;font-weight:600}.ladder{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ladder span{background:#eef3fa;border-radius:5px;padding:4px 7px}.ladder .hit{background:#2154aa;color:white}.rule td{white-space:normal;text-align:left;background:#f8fafd}.rule svg{max-width:480px;height:55px}.control{display:flex;flex-wrap:wrap;gap:5px}.note{font-size:13px;color:#4b6075;margin-top:8px}.legend{font-size:12px;margin-top:10px}.warn{color:#ae4027;font-weight:600}#roster{overflow-wrap:anywhere}footer{padding:15px 0} @media(max-width:860px){.layout{display:block}main{padding:12px}section,.tile{padding:12px}.grid{gap:8px}.tile svg{display:none}}@media(max-width:620px){.grid{grid-template-columns:1fr;gap:6px;margin-top:12px}.tile{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0;padding:8px}.tile .flex{gap:4px}.num{font-size:24px}.tile small{font-size:11px}.tile .last{width:100%}.strip{flex-wrap:wrap}.strip span{min-width:65px}h1{font-size:20px}button,select{min-height:36px}td:first-child,th:first-child{position:sticky;left:0;background:white;white-space:normal;min-width:116px}.rule td{position:static;min-width:0}.rule div{max-width:70vw}}
+</style>
+<main>
+<header><h1>三地市场牛熊监测 <small>V1.1</small></h1><small id="stamp"></small></header>
+<div class="grid" id="cards"></div>
+<section id="overview"></section>
+<section><div class="flex"><h2 id="heading"></h2><select id="segment" aria-label="股票范围"></select></div>
+<div id="widths"></div>
+<div class="scroll"><table><thead><tr><th>范围</th><th>有成交</th><th>MA20</th><th>MA50</th><th>MA100</th><th>MA200</th><th>上涨比例</th><th>新高 / 新低</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<p id="liquid" class="note"></p></section>
+<section><div class="flex"><select id="metric" aria-label="图表指标"></select><div id="ranges" class="control"></div></div>
+<div class="legend"><span id="lines"></span>　<span class="muted">空白为无数据</span></div>
+<div id="chart"></div><div class="note" id="read"></div>
+<div class="flex"><b>全市场宽度 · 与上图日期对齐</b><select id="lower" aria-label="下图指标"><option value="v5">MA200 以上占比</option><option value="v6">MA50 以上占比</option><option value="ad">腾落线 A/D</option><option value="net">当日净上涨占比</option></select></div>
+<div id="sub"></div><p id="divergence" class="note"></p></section>
+<section><div class="flex"><h2>得分变化归因</h2><select id="period" aria-label="对比交易日"><option value="1">较昨日</option><option value="5">较 5 日前</option><option value="20">较 20 日前</option></select></div><div id="changes"></div><div id="events"></div></section>
+<section><div class="flex"><h2>十项指标明细</h2><small>点击指标看分档与走势　·　变化列单位为分</small></div>
+<div class="scroll"><table><thead><tr><th>指标 / 评分规则</th><th>当前值</th><th>得分 / 满分</th><th>1 日</th><th>5 日</th><th>20 日</th><th>当前分档</th></tr></thead><tbody id="list"></tbody></table></div>
+<p class="note">区间含下限、不含上限，按四位小数分档。明细与归因均以最新收盘日为准。</p></section>
+<section><h2>名单核对与口径</h2><div id="source"></div>
+<details><summary>查看未匹配的参考代码</summary><p id="missing"></p></details>
+<details><summary>查询当日有成交的普通股</summary><input placeholder="输入证券代码" aria-label="查询证券代码" id="search"><div id="roster"></div></details>
+</section>
+<footer>V1.1 · 日线规则研究，未做收益验证　<a href="history/v1.0.html">旧版 100 股历史（独立口径）</a></footer>
+<style>
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:16px 0}
+.bgrid>div{background:#f3f7fb;padding:12px;border-radius:8px}.bar{height:6px;background:#dfe7ef;margin:6px 0;border-radius:4px}.bar i{display:block;height:100%;border-radius:4px;background:#2a68bc}
+.bgrid strong{font-size:22px}.tile .num{font-size:30px}.active td{background:#ecf4ff}input{font:inherit;border:1px solid #d4dce5;padding:6px;margin:6px 0}
+#roster,#missing{overflow-wrap:anywhere;max-height:200px;overflow:auto}#changes{display:flex;gap:8px;flex-wrap:wrap}
+#changes div{background:#f5f8fb;border:0;padding:7px;border-radius:6px}
+@media(max-width:680px){.bgrid{grid-template-columns:repeat(2,1fr);gap:7px}.tile .num{font-size:22px}.tile .last{width:100%}select{max-width:100%}}
+</style>
+</main>
+<script>
+const db=/*DATA*/, $=s=>document.getElementById(s),rules=db.rules
+let m=0,n=120,metric=-2,lag=1
+const fmt=(x,d=2)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),sign=x=>x>0?'+'+x:String(x),delta=x=>'<b class="'+(x>0?'up':x<0?'dn':'muted')+'">'+sign(x)+'</b>',color=s=>s==='牛市'?'up':s==='熊市'?'dn':'mid',get=()=>db.markets[m],last=(a,i=0)=>a[a.length-1-i]
+function spark(values){
+ const lo=Math.min(...values),hi=Math.max(...values),points=values.map((v,i)=>i*200/(values.length-1)+','+(44-40*(v-lo)/(hi-lo||1))).join(' ')
+ return '<svg viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+points+'" fill="none" stroke="#3265ba" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>'
+}
+const bands=[[19,'极弱'],[35,'偏空'],[44,'震荡偏弱'],[54,'中性'],[64,'震荡偏强'],[79,'偏多'],[100,'强势']]
+const groups=[[0,5,'价格趋势'],[5,9,'市场宽度'],[9,10,'波动稳定性']]
+const pct=(a,b)=>b?fmt(100*a/b)+'%':'—',range=r=>r.score!=null?String(r.score):r.floor==null?'待积累':r.floor+'–'+r.ceiling
+const change=(x,y)=>x==null||y==null?'—':delta(x-y)
+const bandName=v=>bands.find(b=>v<=b[0])[1]
+function render(){
+ $('stamp').textContent='收盘日线 · 生成于 '+db.generated
+ $('cards').innerHTML=db.markets.map((obj,i)=>{
+ const r=last(obj.rows),g=obj.snapshot.groups['全市场']
+ return '<button class="tile" aria-pressed="'+(m===i)+'" onclick="m='+i+';render()"><div class="flex"><b>'+obj.market+' · '+obj.name+'</b><small class="'+(obj.stale?'warn':'')+'">'+r.date+(obj.stale?' 滞后':'')+'</small></div><div class="flex"><span class="num">'+pct(g.a200,g.n200)+'</span><small>站上 MA200</small></div><div class="flex last"><small>'+g.a200+' / '+g.n200+' 只</small><b>评分 '+range(r)+'</b></div></button>'
+ }).join('')
+ let obj=get(),a=obj.rows,r=last(a),snap=obj.snapshot,cov=obj.coverage,g=snap.groups['全市场']
+ $('overview').innerHTML='<div class="flex"><h2>'+obj.name+'　'+fmt(r.c)+'　'+range(r)+' 分</h2><b>确认状态 · '+(r.state||'待积累')+' '+r.pending+'</b></div><div class="strip">'+bands.map(([v,t],i)=>'<span class="'+(r.floor<=v&&r.ceiling>=(i?bands[i-1][0]+1:0)?'on':'')+'">'+(i?bands[i-1][0]+1:0)+'–'+v+'<br>'+t+'</span>').join('')+'</div><p>'+(r.score==null?'已计算 9 项，共 '+r.floor+' 分。20 日平均净上涨占比已积累 '+r.days+' / 20 日，尚有 0–8 分待定。':'已计算全部 10 项。')+'指数'+(r.v0>=0?'高于':'低于')+' 200 日均线 '+fmt(Math.abs(r.v0))+'%。</p><p class="note">参考名单匹配 '+cov.matched+' / '+cov.total+'　·　行情源普通股池 '+snap.pool+'　·　当日有成交 '+g.n+'　·　有效 MA200 '+g.n200+'。名单范围不同，详见页末。</p><details><summary>如何读评分区间与状态？</summary><p>高亮表示可能落入的分档。分数衡量强弱，不代表上涨概率。初始状态需要连续 5 日完整评分确认。转牛要求 ≥65 分、指数站上 MA200、长期宽度超过 50%。转熊要求 ≤35 分、指数低于 MA200 且长期均线下行。牛市连续 5 日低于 55 分、熊市连续 5 日高于 45 分回归震荡。</p></details>'
+ $('heading').textContent=obj.market+' · 市场宽度'
+ $('segment').innerHTML=Object.keys(snap.groups).map(t=>'<option>'+t+'</option>').join('')
+ widths()
+ $('liquid').textContent='活跃股用 30 日均量 × 收盘价估算日成交额，门槛 '+fmt(snap.liquid/10000,0)+' 万'+['美元','港元','人民币'][m]+'。大盘与中小盘按当日有市值数据的普通股前 20% 和其余 80% 划分。选择分组仅改变宽度明细，评分始终使用全市场普通股。'
+ $('source').innerHTML='<p>'+cov.src+'共 '+cov.total+' 个参考代码，行情源分类过滤时匹配 '+cov.matched+' 个。未匹配不等同于停牌，可能含分类差异、停牌或缺失。普通股池独立按行情源筛选，排除场外、基金、优先股、存托凭证、REIT 及名称匹配的疑似 SPAC。港股采用港元柜台，A 股含北交所和 ST。每日按证券等权，市值分组不影响总分。</p><p class="note">个股取自 <a href="https://www.tradingview.com/screener/">TradingView 选股器</a>。北交所采用新浪未复权日线，除权日可能影响宽度。指数历史来自腾讯行情，增量来自 TradingView。涨跌要求相邻交易日均有报价，均线各用当日有成交且该均线有效的股票。52 周高低点按日内极值及上市时间筛选，北交所用 252 根有效日线。活跃度为成交额近似值。历史按快照累计，不使用旧版 100 股回填。</p>'
+ $('missing').textContent=cov.missing.join(' · ')||'无'
+ $('search').value='';search()
+ let out=''
+ for(let [start,end,name] of groups){
+ const sum=t=>{let p=rules.slice(start,end).map((_,i)=>t['p'+(start+i)]);return p.includes(null)?null:p.reduce((a,b)=>a+b,0)},max=rules.slice(start,end).reduce((s,x)=>s+Math.max(...x[2]),0)
+ const known=rules.slice(start,end).reduce((s,_,i)=>s+(r['p'+(start+i)]||0),0)
+ out+='<tr class="group"><td>'+name+'</td><td></td><td>'+(sum(r)??known+'–'+(known+8))+' / '+max+'</td>'+[1,5,20].map(j=>'<td>'+change(sum(r),sum(last(a,j)))+'</td>').join('')+'<td>'+(sum(r)==null?'部分待定':'失 '+(max-known)+' 分')+'</td></tr>'
+ for(let i=start;i<end;i++){
+ let [title,cuts,pts,note]=rules[i],v=r['v'+i],k=v==null?-1:cuts.filter(x=>x<=v).length,band=t=>t===0?'低于 '+cuts[0]+'%':t===cuts.length?'≥ '+last(cuts)+'%':cuts[t-1]+'% 至 '+cuts[t]+'%'
+ out+='<tr><td><button aria-expanded="false" onclick="toggleRule(this,'+i+')">▸ '+title+'</button></td><td>'+(v==null?'待积累':fmt(v,4)+'%')+'</td><td><b>'+(r['p'+i]??'—')+' / '+Math.max(...pts)+'</b></td>'+[1,5,20].map(j=>'<td>'+change(r['p'+i],last(a,j)['p'+i])+'</td>').join('')+'<td>'+(k<0?'—':band(k))+'</td></tr><tr class="rule" id="rule'+i+'" hidden><td colspan="7"><div>'+note+'</div><div class="ladder">'+pts.map((p,t)=>'<span class="'+(t===k?'hit':'')+'">'+band(t)+' → '+p+' 分</span>').join('')+'</div><button onclick="showMetric('+i+')">查看该指标历史走势 ↗</button></td></tr>'
+ }}
+ $('list').innerHTML=out
+ changes();chart()
+}
+function widths(){
+ const gs=get().snapshot.groups,key=$('segment').value,g=gs[key],ns=['20','50','100','200']
+ $('widths').innerHTML='<div class="bgrid">'+ns.map(k=>'<div>站上 MA'+k+'<br><strong>'+pct(g['a'+k],g['n'+k])+'</strong><div class="bar"><i style="width:'+(100*g['a'+k]/(g['n'+k]||1))+'%"></i></div><small>'+g['a'+k]+' / '+g['n'+k]+' 只</small></div>').join('')+'</div><p>'+key+'　<b class="up">上涨 '+g.up+'</b>　<b class="dn">下跌 '+g.down+'</b>　平盘 '+(g.nd-g.up-g.down)+'　涨跌有效 '+g.nd+'　｜　52 周新高 '+g.hi+' · 新低 '+g.lo+' · 有效 '+g.nh+'</p>'
+ $('comparison').innerHTML=Object.entries(gs).map(([t,h])=>'<tr class="'+(key===t?'active':'')+'"><td><button onclick="selectGroup(this)">'+t+'</button></td><td>'+h.n+'</td>'+ns.map(k=>'<td>'+pct(h['a'+k],h['n'+k])+'</td>').join('')+'<td>'+pct(h.up,h.nd)+'</td><td>'+h.hi+' / '+h.lo+'</td></tr>').join('')
+}
+function selectGroup(b){$('segment').value=b.textContent;widths()}
+$('segment').onchange=widths
+function search(){let codes=get().codes.filter(s=>s.includes($('search').value.trim().toUpperCase()));$('roster').textContent=codes.length+' 只　'+codes.join(' · ')}
+$('search').oninput=search
+function changes(){
+ let a=get().rows,r=last(a),old=last(a,lag),pairs=rules.map((rule,i)=>[rule[0],r['p'+i],old['p'+i]]).filter(x=>x[1]!=null&&x[2]!=null)
+ $('changes').innerHTML='<div>'+old.date+' → '+r.date+' · 可比 '+pairs.length+' 项 '+delta(pairs.reduce((s,x)=>s+x[1]-x[2],0))+' 分</div>'+pairs.filter(x=>x[1]!==x[2]).map(x=>'<div>'+x[0]+' '+delta(x[1]-x[2])+'</div>').join('')
+ $('events').textContent='状态切换　'+(a.filter((v,i)=>i&&v.state&&a[i-1].state!==v.state).slice(-5).map(t=>t.date+' '+t.state).join(' · ')||'暂无已确认状态')
+}
+function toggleRule(b,i){let tr=$('rule'+i);tr.hidden=!tr.hidden;b.setAttribute('aria-expanded',!tr.hidden);b.textContent=(tr.hidden?'▸ ':'▾ ')+rules[i][0]}
+function showMetric(i){metric=i;$('metric').value=i;chart();$('metric').scrollIntoView({block:'center'})}
+$('metric').innerHTML=['指数 K 线','牛熊评分',...rules.map(r=>r[0])].map((t,i)=>'<option value="'+(i-2)+'">'+t+'</option>').join('')
+$('metric').onchange=e=>{metric=+e.target.value;chart()}
+$('period').onchange=e=>{lag=+e.target.value;changes()}
+function chart(){
+ $('ranges').innerHTML=[60,120,250].map(d=>'<button aria-pressed="'+(n===d)+'" onclick="n='+d+';chart()">'+d+' 日</button>').join('')
+ const a=get().rows.slice(-n),candles=metric===-2,score=metric===-1,key=score?'score':'v'+metric
+ const host=$('chart'),w=host.clientWidth,left=candles?64:47,dx=(w-left-9)/n,x=i=>left+(i+.5)*dx
+ let vals=candles?a.flatMap(r=>[r.l,r.h,r.ma,r.short]):a.map(r=>r[key]).filter(t=>t!=null),low=Math.min(...vals),high=Math.max(...vals),pad=(high-low)*.06||1
+ if(!vals.length){low=0;high=100;pad=0}
+ if(score){low=0;high=100}else{low-=pad;high+=pad}
+ const y=v=>253-235*(v-low)/(high-low),text=(u,v,t,align='end')=>'<text x="'+u+'" y="'+v+'" fill="#586e84" font-size="11" text-anchor="'+align+'">'+t+'</text>'
+ let g='<svg height="285" role="img" aria-label="历史走势及牛熊状态">'
+ for(let i=0;i<n;){let j=i+1;while(j<n&&a[j].state===a[i].state)j++
+ g+='<rect x="'+(left+i*dx)+'" y="18" width="'+(j-i)*dx+'" height="235" fill="'+(({牛市:'#e3f6ed',熊市:'#fce8ea',震荡:'#faf6e9'})[a[i].state]||'#f6f8fa')+'"/>';i=j}
+ for(let j=0;j<=4;j++){let t=low+(high-low)*j/4;g+=text(left-6,y(t)+4,fmt(t,candles||score?0:1))+'<path d="M'+left+' '+y(t)+'H'+(w-9)+'" stroke="#ced7df" stroke-dasharray="3 4"/>'}
+ let ticks=w<460?2:4
+ for(let i=0;i<=ticks;i++){let j=Math.round(i*(n-1)/ticks);g+=text(x(j),275,a[j].date.slice(2).replaceAll('-','/'),i===0?'start':i===ticks?'end':'middle')}
+ function draw(k,c,scale){
+ let path='',dots=''
+ a.forEach((r,i)=>{if(r[k]==null)return
+ let xy=x(i)+' '+scale(r[k])
+ path+=(i&&a[i-1][k]!=null?'L':'M')+xy
+ if(!i||a[i-1][k]==null||i===n-1||a[i+1][k]==null)dots+='<circle cx="'+x(i)+'" cy="'+scale(r[k])+'" r="2.5" fill="'+c+'"/>'
+ })
+ return '<path fill="none" stroke="'+c+'" stroke-width="1.8" d="'+path+'"/>'+dots
+ }
+ const line=(k,c)=>draw(k,c,y)
+ if(!vals.length)g+=text(w/2,130,'历史积累中','middle')
+ if(candles){
+ a.forEach((r,i)=>{let c=r.c>=r.o?'#128062':'#ca4650';g+='<path stroke="'+c+'" d="M'+x(i)+' '+y(r.h)+'V'+y(r.l)+'"/><rect x="'+(x(i)-dx*.34)+'" width="'+dx*.68+'" y="'+y(Math.max(r.o,r.c))+'" height="'+Math.max(.8,Math.abs(y(r.o)-y(r.c)))+'" fill="'+c+'"/>'})
+ g+=line('short','#2264d2')+line('ma','#9355b3')
+ }else{if(score)for(let v of [35,65])g+='<path d="M'+left+' '+y(v)+'H'+(w-9)+'" stroke="#738798" stroke-dasharray="5 3"/>'+text(left-5,y(v)+4,v)
+ g+=line(key,'#1b55b1')}
+ $('lines').innerHTML=candles?'<b style="color:#2264d2">━ MA50</b>　<b style="color:#9355b3">━ MA200</b>　绿涨红跌':score?'虚线 35 / 65 分':'单位 %'
+ host.innerHTML=g+'<path id="cursor" stroke="#72859a" stroke-dasharray="3 3"/></svg><div id="tip" hidden></div>'
+ const key2=$('lower').value,subvals=a.map(r=>r[key2]).filter(v=>v!=null),bottom=Math.min(0,...subvals),top=key2.startsWith('v')?100:Math.max(1,...subvals),sy=v=>105-90*(v-bottom)/(top-bottom)
+ let sub=''
+ for(let v of [bottom,(top+bottom)/2,top])sub+=text(left-6,sy(v)+4,fmt(v,0))+'<path d="M'+left+' '+sy(v)+'H'+(w-9)+'" stroke="#dee4ee"/>'
+ $('sub').innerHTML='<svg height="125">'+sub+draw(key2,'#007957',sy)+'<path id="subcursor" stroke="#72859a" stroke-dasharray="3 3"/></svg>'
+ const recent=last(a)
+ $('divergence').textContent='宽度有效 '+subvals.length+' / '+n+' 日。腾落线从连续记录首日前的零点累计上涨减下跌家数。20 日背离监测 · '+(recent.signal||'数据积累中')+'（指数与 MA200 宽度方向相反，宽度变化至少 5 个百分点）。'
+ function inspect(i,hover){
+ let r=a[i],s=r.date+'　'+(r.state||'未确认')+' · '+range(r),detail=candles?'开 '+fmt(r.o)+'　高 '+fmt(r.h)+'　低 '+fmt(r.l)+'　收 '+fmt(r.c)+'　MA50 '+fmt(r.short)+'　MA200 '+fmt(r.ma):score?'指数 '+fmt(r.c):rules[metric][0]+' '+(r[key]==null?'无记录':fmt(r[key],4)+'%　得 '+r['p'+metric]+' 分')
+ detail+='　下图 '+(r[key2]==null?'无记录':fmt(r[key2],key2==='ad'?0:2)+(key2==='ad'?'':'%'))
+ $('subcursor').setAttribute('d',hover?'M'+x(i)+' 15V105':'')
+ $('read').textContent=s+'　'+detail
+ $('cursor').setAttribute('d',hover?'M'+x(i)+' 18V253':'')
+ $('tip').hidden=!hover;$('tip').textContent=s;$('tip').style.left=Math.max(0,Math.min(w-190,x(i)+6))+'px'
+ }
+ host.onpointermove=e=>inspect(Math.max(0,Math.min(n-1,Math.floor((e.clientX-host.getBoundingClientRect().left-left)/dx))),true)
+ host.onpointerleave=()=>inspect(n-1,false)
+ inspect(n-1,false)
+ $('sub').onpointermove=host.onpointermove;$('sub').onpointerleave=host.onpointerleave
+}
+$('lower').onchange=chart
+render();window.addEventListener('resize',chart)
+</script></html>
