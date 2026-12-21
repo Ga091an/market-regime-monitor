@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V1.2 牛熊评分回测</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f5f8;color:#162d43;margin:0;font:14px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1160px;margin:auto;padding:24px}h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:16px}p,small{color:#52687e}small{font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}button,a{color:#1a4f98;font:inherit;cursor:pointer}button{padding:6px 13px;border:1px solid #cfdae4;border-radius:8px;background:white;margin-right:4px}button[aria-pressed=true]{background:#1b4777;color:white;border-color:#1b4777}section{background:white;border:1px solid #d9e2ec;border-radius:12px;padding:18px;margin:14px 0}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}th,td{padding:9px 8px;border-bottom:1px solid #e4ebf1}th{font-size:12px;color:#586d83;font-weight:500}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white}tr.base td{background:#e9f1fa;font-weight:600}.plus{color:#00775a}.minus{color:#b73945}.weak{color:#985214;background:#fff5df}.plot{display:inline-flex;width:90px;vertical-align:middle;height:10px;position:relative;background:linear-gradient(to right,transparent 49%,#b6c4d4 49%,#b6c4d4 51%,transparent 51%)}.plot b{position:absolute;height:100%;border-radius:2px}.num{display:inline-block;min-width:72px}.sub{font-size:13px;margin:10px 0}details{padding:8px 0}summary{cursor:pointer;font-weight:600}#meta{margin-top:10px}.tag{color:#234d76;font-weight:600}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}.grid div{background:#f3f6fa;padding:12px;border-radius:8px}.grid b{display:block;font-size:22px}.grid small{display:block}footer{color:#5d7284;font-size:12px} @media(max-width:720px){main{padding:12px}section{padding:12px}.grid{grid-template-columns:1fr;gap:6px}.grid div{display:flex;flex-wrap:wrap;align-items:center;gap:7px;justify-content:space-between}.grid b{font-size:18px}.plot{display:none}button{min-height:40px}h1{font-size:20px}}@media print{.scroll{overflow:visible}button[aria-pressed=false],.plot{display:none}body{font-size:11px}section{break-inside:avoid}th,td{padding:4px}}
+</style>
+<main><div class="row"><h1>牛熊评分能预测后续涨跌吗？</h1><small>V1.2　·　各市场最近 252 个交易日</small></div>
+<section><div class="row"><div id="markets"></div><div id="horizons"></div></div>
+<p id="meta"></p><div class="grid" id="stats"></div><div class="row"><h2 id="heading"></h2><small>黄色样本数表示最多只有 1–3 个不重叠窗口</small></div>
+<div class="scroll"><table><thead><tr><th>分数</th><th>样本</th><th>不重叠数</th><th>平均收益</th><th>中位收益</th><th>上涨概率</th><th>平均最大回撤</th><th>最深回撤</th><th>次日开盘起收益</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="sub">蓝色行为同期全部有效信号日。最后两行分别合并低分与高分区间。缺少完整后续行情的日期不纳入，空档显示为「—」。</p>
+<details><summary>查看各档信号日期及最深回撤对应的起点</summary><div class="scroll"><table><thead><tr><th>分数</th><th>首个信号</th><th>末个信号</th><th>最深回撤窗口信号日</th><th>较全样本均值</th></tr></thead><tbody id="dates"></tbody></table></div></details></section>
+<section><h2>三个市场的预测方向</h2><p class="sub">按全部有效交易日计算评分与后续收益的 Spearman 秩相关。正值表示高分时后续收益倾向更高。回撤按负值记录，正相关表示高分时回撤倾向更浅。</p><div class="scroll"><table><thead><tr><th>市场</th><th>5 日收益</th><th>20 日收益</th><th>60 日收益</th><th>5 日回撤</th><th>20 日回撤</th><th>60 日回撤</th></tr></thead><tbody id="cor"></tbody></table></div></section>
+<section><h2>读数与限制</h2>
+<p class="sub">按当日收盘评分分组，计算指数从当日收盘到第 N 个交易日收盘的简单收益。上涨概率是严格正收益的样本占比。次日开盘列改用下一交易日开盘为起点，保持到期日不变。指标均未年化，不含分红再投资、交易费用及滑点。</p>
+<p class="sub">每个窗口从信号日收盘开始，逐日计算相对窗口内此前最高收盘的跌幅，取最负值作为最大回撤。平均最大回撤与最深回撤分别是这些回撤的均值和最负值。盘中回撤可能更深。</p>
+<p class="sub">不重叠数为该档能选出的最大不重叠收益区间数量，可共用端点。表中所有统计仍使用全部样本。连续信号会反复覆盖同一段行情，同期名次相关无法证明样本外有效。每个市场 60 日窗口最多仅 4 段。</p>
+<p class="sub">使用 V1.2 已发布评分，未调参。A 股宽度来自 Tushare 复权日线。美港股宽度按当前普通股池回溯，存在幸存者偏差，部分证券使用普通日线。三地指数分别使用标普500、恒生指数和中证全指。此次评估的是总分，与确认状态或实际择时策略的绩效有别。</p>
+<div class="row"><a href="summary.csv" download>区间汇总 CSV</a><a href="windows.csv" download>逐窗口明细 CSV</a><a href="dashboard.html">返回牛熊看板</a></div></section>
+<footer>研究样本以页面所列截止日为准。百分比四舍五入，极小的非零值可能显示为 0.00%。</footer></main>
+<script>
+const db=/*DATA*/,el=id=>document.getElementById(id)
+let market='A股',h=20
+const sign=n=>n>0?'+':'',pct=(n,d=2)=>n==null?'—':sign(n)+n.toFixed(d)+'%',tone=n=>n>0?'plus':n<0?'minus':'',cell=n=>'<td class="'+tone(n)+'">'+pct(n)+'</td>'
+function buttons(id,items,current,action,suffix=''){
+ el(id).innerHTML=items.map(s=>'<button aria-pressed="'+(s===current)+'">'+s+suffix+'</button>').join('')
+ Array.from(el(id).children).forEach((b,i)=>b.onclick=()=>{action(items[i]);render()})
+}
+function render(){
+ buttons('markets',Object.keys(db),market,v=>market=v)
+ buttons('horizons',[5,20,60],h,v=>h=v,' 日')
+ const obj=db[market],r=obj.data[h],a=r.rows,b=a[7],s=a[9],l=a[8]
+ el('meta').textContent=obj.index+'　'+obj.start+' 至 '+obj.end+'　·　末个有效信号 '+r.until+'　·　'+b.n+' 个窗口'
+ el('stats').innerHTML=[['评分与收益的秩相关',r.ic.toFixed(3),'次日开盘起 '+r.openic.toFixed(3)],['高分减低分的平均收益差',l.n&&s.n?(s.mean-l.mean).toFixed(2)+' 个百分点':'样本不足','≥65 分 '+s.n+' 次，≤35 分 '+l.n+' 次'],['同期上涨概率',b.win.toFixed(1)+'%','平均收益 '+pct(b.mean)]].map(t=>'<div><small>'+t[0]+'</small><b>'+t[1]+'</b><small>'+t[2]+'</small></div>').join('')
+ el('heading').textContent=market+' · 未来 '+h+' 个交易日'
+ const max=Math.max(...a.map(t=>Math.abs(t.mean||0)),.01)
+ el('rows').innerHTML=a.map(t=>{
+ let w=Math.abs(t.mean||0)*49/max
+ return '<tr class="'+(t===b?'base':'')+'"><td>'+t.label+'</td><td class="'+(t.n&&t.disjoint<=3?'weak':'')+'">'+t.n+'</td><td>'+t.disjoint+'</td>'+(t.n?'<td class="'+tone(t.mean)+'"><span class="plot"><b style="background:currentColor;left:'+(t.mean<0?50-w:50)+'%;width:'+w+'%"></b></span><span class="num">'+pct(t.mean)+'</span></td>'+cell(t.median)+'<td>'+t.win.toFixed(1)+'%</td><td>'+pct(t.avgdd)+'</td><td>'+pct(t.worst)+'</td>'+cell(t.openret):'<td>—</td>'.repeat(6))+'</tr>'
+ }).join('')
+ el('dates').innerHTML=a.filter(t=>t.n).map(t=>'<tr><td>'+t.label+'</td><td>'+t.first+'</td><td>'+t.last+'</td><td>'+t.worstdate+'</td><td>'+sign(t.excess)+t.excess.toFixed(2)+' 个百分点</td></tr>').join('')
+ el('cor').innerHTML=Object.entries(db).map(([name,x])=>'<tr class="'+(market===name?'base':'')+'"><td>'+name+'</td>'+['ic','risk'].map(k=>[5,20,60].map(d=>'<td class="'+tone(x.data[d][k])+'">'+x.data[d][k].toFixed(3)+'</td>').join('')).join('')+'</tr>').join('')
+}
+render()
+</script></html>

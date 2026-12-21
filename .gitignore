@@ -4,3 +4,8 @@ data/
 history/
 dashboard.html
 *.log
+.env*
+.DS_Store
+*.duckdb*
+book/_build/*.png
+book/_build/font-cache/
